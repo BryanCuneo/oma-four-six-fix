@@ -1,0 +1,85 @@
+* Fix Omarchy 4.6
+Omarchy 4.6 released with some great new features, but also some new defaults that aren't universally liked. This guide will help you to revert any or all of them that you wish.
+
+- [[Change Default File Manager]]
+- [[Change the Dock Behavior]]
+- [[Restore MPV as the Default Media Player][Restore MPV as the Default Media Player (Coming Soon)]]
+- [[Restore IMV as the Default Image Viewer][Restore IMV as the Default Image Viewer (Coming Soon)]]
+
+** Change Default File Manager
+*** Step 1 - Remove Folio
+#+begin_src bash
+omarchy pkg drop folio
+#+end_src
+
+*** Step 2 - Backup the FileManager1 service
+#+begin_src bash
+mv ~/.local/share/dbus-1/services/org.freedesktop.FileManager1.service ~/.local/share/dbus-1/services/org.freedesktop.FileManager1.service.bak
+#+end_src
+
+*** Install a new file manager
+You can install any file manager you want, here are three recommendations in no particular order:
+
+**** [[https://apps.gnome.org/Nautilus/][Nautilus]]
+Technically now called GNOME Files, this was previously Omarchy's default file manager.
+#+begin_src bash
+omarchy pkg add nautilus
+echo '[D-BUS Service]\nName=org.freedesktop.FileManager1\nExec=/usr/bin/nautilus --gapplication-service' > ~/.local/share/dbus-1/services/org.freedesktop.FileManager1.service
+xdg-mime default org.gnome.Nautilus.desktop inode/directory
+#+end_src
+
+**** [[https://github.com/thisisgm/flea][Flea]]
+A community-developed file manager built specifically for Omarchy.
+#+begin_src bash
+omarchy pkg add flea
+#+end_src
+omarchy pkg add flea && flea --default
+
+**** [[https://stratafiles.io/][Strata]]
+  Another community-developed file manager; built for "Arch & Omarchy first."
+#+begin_src bash
+curl -fsSL https://raw.githubusercontent.com/lgse/strata/main/install.sh | bash
+#+end_src
+
+*** Add a Folio shim
+Some Omarchy commands call src_bash{folio} explicitly. Instead of editing those files, we can just add a shim executable
+
+**** For Nautilus
+#+begin_src bash
+echo -e '#!/bin/bash\nexec nautilus "$@"' > ~/.local/bin/folio
+chmod +x ~/.local/bin/folio
+#+end_src
+
+**** For Flea
+#+begin_src bash
+echo -e '#!/bin/bash\nexec flea "$@"' > ~/.local/bin/folio
+chmod +x ~/.local/bin/folio
+#+end_src
+
+**** For Strata
+#+begin_src bash
+echo -e '#!/bin/bash\nexec strata "$@"' > ~/.local/bin/folio
+chmod +x ~/.local/bin/folio
+#+end_src
+
+** Change the Dock Behavior
+The dock visibilty can be changed through the Omarchy Menu or via the CLI.
+
+*** Menu
+~Super + Space -> Appearance -> Dock -> Dock Visibility~
+
+*** CLI
+#+begin_src bash
+omarchy dock visibility [always|first-app|hidden|off]
+#+end_src
+
+For all dock-related commands and options, just run
+#+begin_src bash
+omarchy dock
+#+end_src
+
+** Restore MPV as the Default Media Player
+Coming Soon
+
+** Restore IMV as the Default Image Viewer
+Coming Soon
