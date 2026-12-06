@@ -7,12 +7,14 @@ Omarchy 4.6 released with some great new features, but also some new defaults th
 - [[#restore-imv-as-the-default-image-viewer][Restore IMV as the Default Image Viewer (Coming Soon)]]
 
 ** Change the Default File Manager
+Omarchy 4.6 switch from the Nautilus file browser to a new and feature-lacking application called Folio. This section explains how to install a new file browser, set it as default, fix any service conflict, and fix ~omarchy-launch-files~ and ~omarchy-launch-files-cwd~.
+
 *** Step 1 - Remove Folio
 #+begin_src bash
 omarchy pkg drop folio
 #+end_src
 
-*** Step 2 - Backup the FileManager1 service
+*** Step 2 - Backup the FileManager1 service if it's there
 #+begin_src bash
 mv ~/.local/share/dbus-1/services/org.freedesktop.FileManager1.service ~/.local/share/dbus-1/services/org.freedesktop.FileManager1.service.bak
 #+end_src
@@ -21,7 +23,7 @@ mv ~/.local/share/dbus-1/services/org.freedesktop.FileManager1.service ~/.local/
 You can install any file manager you want, here are three recommendations in no particular order:
 
 **** [[https://apps.gnome.org/Nautilus/][Nautilus]]
-Technically now called GNOME Files, this was previously Omarchy's default file manager.
+Technically now called GNOME Files, this was previously Omarchy's default file manager. It's a bit slow, but reliable.
 #+begin_src bash
 omarchy pkg add nautilus
 echo -e '[D-BUS Service]\nName=org.freedesktop.FileManager1\nExec=/usr/bin/nautilus --gapplication-service' > ~/.local/share/dbus-1/services/org.freedesktop.FileManager1.service
