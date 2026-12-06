@@ -41,7 +41,7 @@ curl -fsSL https://raw.githubusercontent.com/lgse/strata/main/install.sh | bash
 #+end_src
 
 *** Step 4 - Add a Folio shim
-Some Omarchy commands call src_bash{folio} explicitly. Instead of editing those files, we can just add a shim executable
+Some Omarchy commands call ~folio~ explicitly. Instead of editing those files, we can just add a shim executable
 
 **** For Nautilus
 #+begin_src bash
