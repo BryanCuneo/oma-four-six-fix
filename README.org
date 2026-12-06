@@ -1,5 +1,5 @@
 * Fix Omarchy 4.6
-Omarchy 4.6 released with some great new features, but also some new defaults that aren't universally liked. This guide will help you to revert any or all of them that you wish.
+Omarchy 4.6 released with some great new features, but also some new defaults that aren't universally liked. This guide will help you change the default file browser and change dock visibility. Soon it will include instructions on restoring MPV and IMV as the default media viewers.
 
 - [[#change-the-default-file-manager][Change the Default File Manager]]
 - [[#change-the-dock-behavior][Change the Dock Behavior]]
@@ -17,7 +17,7 @@ omarchy pkg drop folio
 mv ~/.local/share/dbus-1/services/org.freedesktop.FileManager1.service ~/.local/share/dbus-1/services/org.freedesktop.FileManager1.service.bak
 #+end_src
 
-*** Install a new file manager
+*** Step 3 - Install a new file manager
 You can install any file manager you want, here are three recommendations in no particular order:
 
 **** [[https://apps.gnome.org/Nautilus/][Nautilus]]
@@ -41,7 +41,7 @@ omarchy pkg add flea && flea --default
 curl -fsSL https://raw.githubusercontent.com/lgse/strata/main/install.sh | bash
 #+end_src
 
-*** Add a Folio shim
+*** Step 4 - Add a Folio shim
 Some Omarchy commands call src_bash{folio} explicitly. Instead of editing those files, we can just add a shim executable
 
 **** For Nautilus
