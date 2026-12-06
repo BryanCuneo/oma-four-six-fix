@@ -1,8 +1,9 @@
 * Fix Omarchy 4.6
-Omarchy 4.6 released with some great new features, but also some new defaults that aren't universally liked. This guide will help you change the default file browser and change dock visibility, and restore mpv and imv as the default media viewers
+Omarchy 4.6 released with some great new features, but also some new defaults that aren't universally liked. This guide will help you change the default file browser remove titlebars from floating windows, restore mpv and imv as the default media viewers, and more.
 
 - [[#change-the-default-file-manager][Change the Default File Manager]]
 - [[#change-the-dock-behavior][Change the Dock Behavior]]
+- [[#disable-titlebars-on-floating-windows][Disable Titlebars on Floating Windows]]
 - [[#restore-mpv-and-imv-as-the-default-media-viewers][Restore mpv and imv as the Default Media Viewers]]
 
 ** Change the Default File Manager
@@ -13,7 +14,7 @@ Omarchy 4.6 switched from the Nautilus file browser to a new and feature-lacking
 omarchy pkg drop folio
 #+end_src
 
-*** Step 2 - Backup the FileManager1 service if it's there
+*** Step 2 - Backup the ~FileManager1~ service if it's there
 #+begin_src bash
 mv ~/.local/share/dbus-1/services/org.freedesktop.FileManager1.service ~/.local/share/dbus-1/services/org.freedesktop.FileManager1.service.bak
 #+end_src
@@ -76,6 +77,35 @@ omarchy dock visibility [always|first-app|hidden|off]
 For all dock-related commands and options, just run
 #+begin_src bash
 omarchy dock
+#+end_src
+
+** Disable Titlebars on Floating Windows
+Omarchy 4.6 changed the default behaviour for floating windows to have titlebars (via [[https://github.com/hyprwm/hyprland-plugins/tree/main/hyprbars][hyperbars]]). While hyperbars is a great plugin, you can do the following to revert to the previous behaviour and remove the titlebars from floating windows:
+
+*** Step 1 - Backup your existing ~hyprland.lua~
+#+begin_src bash
+cp ~/.config/hypr/hyprland.lua ~/.config/hypr/hyprland.lua.bak
+#+end_src
+
+*** Step 2 - Create ~disable_hyprbars.lua~
+Create a small Lua file that will disable the hyprbars plugin:
+
+#+begin_src bash
+echo 'hl.config({plugin = {hyprbars = {enabled = false}}})' > ~/.config/hypr/disable_hyprbars.lua
+#+end_src
+
+*** Step 3 - Load ~disable_hyprbars.lua~ in the main hyprland config
+We put the config in a seperate file and load it at the end of the main config so that, if future updates overwrite the main configuration, you won't lose everything. Just re-add this line in the new version to disable hyprbars again.
+
+#+begin_src bash
+echo -e '\nrequire("hypr.disable_hyprbars")' >> ~/.config/hypr/hyprland.lua
+#+end_src
+
+*** Step 4 - Reload hyprland
+You may need to reload hyprland for the changes to take effect:
+
+#+begin_src bash
+hyprctl reload
 #+end_src
 
 ** Restore mpv and imv as the Default Media Viewers
