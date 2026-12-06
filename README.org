@@ -7,7 +7,7 @@ Omarchy 4.6 released with some great new features, but also some new defaults th
 - [[#restore-imv-as-the-default-image-viewer][Restore IMV as the Default Image Viewer (Coming Soon)]]
 
 ** Change the Default File Manager
-Omarchy 4.6 switch from the Nautilus file browser to a new and feature-lacking application called Folio. This section explains how to install a new file browser, set it as default, fix any service conflict, and fix ~omarchy-launch-files~ and ~omarchy-launch-files-cwd~.
+Omarchy 4.6 switched from the Nautilus file browser to a new and feature-lacking application called Folio. This section explains how to install a new file browser, set it as default, fix any service conflict, and fix ~omarchy-launch-files~ and ~omarchy-launch-files-cwd~.
 
 *** Step 1 - Remove Folio
 #+begin_src bash
@@ -64,7 +64,7 @@ chmod +x ~/.local/bin/folio
 #+end_src
 
 ** Change the Dock Behavior
-The dock visibilty can be changed through the Omarchy Menu or via the CLI.
+Prior to 4.6, the dock was now visible by default in all workspace types. Thankfully it is very easy to configure dock visibilty; it can be done through the Omarchy Menu or via the CLI.
 
 *** Menu
 ~Super + Space -> Appearance -> Dock -> Dock Visibility~
