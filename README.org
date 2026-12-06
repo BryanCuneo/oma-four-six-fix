@@ -1,10 +1,9 @@
 * Fix Omarchy 4.6
-Omarchy 4.6 released with some great new features, but also some new defaults that aren't universally liked. This guide will help you change the default file browser and change dock visibility. Soon it will include instructions on restoring MPV and IMV as the default media viewers.
+Omarchy 4.6 released with some great new features, but also some new defaults that aren't universally liked. This guide will help you change the default file browser and change dock visibility, and restore mpv and imv as the default media viewers
 
 - [[#change-the-default-file-manager][Change the Default File Manager]]
 - [[#change-the-dock-behavior][Change the Dock Behavior]]
-- [[#restore-mpv-as-the-default-media-player][Restore MPV as the Default Media Player (Coming Soon)]]
-- [[#restore-imv-as-the-default-image-viewer][Restore IMV as the Default Image Viewer (Coming Soon)]]
+- [[#restore-mpv-and-imv-as-the-default-media-viewers][Restore mpv and imv as the Default Media Viewers]]
 
 ** Change the Default File Manager
 Omarchy 4.6 switched from the Nautilus file browser to a new and feature-lacking application called Folio. This section explains how to install a new file browser, set it as default, fix any service conflict, and fix ~omarchy-launch-files~ and ~omarchy-launch-files-cwd~.
@@ -79,8 +78,18 @@ For all dock-related commands and options, just run
 omarchy dock
 #+end_src
 
-** Restore MPV as the Default Media Player
-Coming Soon
+** Restore mpv and imv as the Default Media Viewers
+Omarchy 4.6 changes the default viewer for 18 image filetypes and 27 video and audio filetypes to Omaview. Previous versions of Omarchy used much more establish, CLI-focused media viewers:
 
-** Restore IMV as the Default Image Viewer
-Coming Soon
+- [[https://mpv.io/][mpv]] - media player
+- [[https://sr.ht/~exec64/imv/][imv]] - image viewer
+
+To restore these as your defaults, run these commands:
+
+#+begin_src bash
+omarchy pkg drop omaview
+omarchy pkg add mpv imv
+for format in video/mp4 video/x-msvideo video/x-matroska video/x-flv video/x-ms-wmv video/mpeg video/ogg video/webm video/quicktime video/3gpp video/3gpp2 video/x-ms-asf video/x-ogm+ogg video/x-theora+ogg video/mp2t video/x-m4v application/ogg audio/mpeg audio/flac audio/ogg audio/x-wav audio/wav audio/mp4 audio/aac audio/opus audio/x-vorbis+ogg audio/x-matroska; do xdg-mime default mpv.desktop "$format"; done
+for format in image/png image/jpeg image/gif image/webp image/bmp image/tiff image/svg+xml image/x-icon image/x-tga image/x-portable-pixmap image/x-portable-graymap image/x-portable-bitmap image/x-xbitmap image/x-xpixmap image/heif image/heic image/avif image/jxl; do xdg-mime default imv-dir.desktop "$format"; done
+#+end_src
+
