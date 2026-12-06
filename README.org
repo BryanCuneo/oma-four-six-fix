@@ -24,7 +24,7 @@ You can install any file manager you want, here are three recommendations in no 
 Technically now called GNOME Files, this was previously Omarchy's default file manager.
 #+begin_src bash
 omarchy pkg add nautilus
-echo '[D-BUS Service]\nName=org.freedesktop.FileManager1\nExec=/usr/bin/nautilus --gapplication-service' > ~/.local/share/dbus-1/services/org.freedesktop.FileManager1.service
+echo -e '[D-BUS Service]\nName=org.freedesktop.FileManager1\nExec=/usr/bin/nautilus --gapplication-service' > ~/.local/share/dbus-1/services/org.freedesktop.FileManager1.service
 xdg-mime default org.gnome.Nautilus.desktop inode/directory
 #+end_src
 
