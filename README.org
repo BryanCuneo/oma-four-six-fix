@@ -31,9 +31,8 @@ xdg-mime default org.gnome.Nautilus.desktop inode/directory
 **** [[https://github.com/thisisgm/flea][Flea]]
 A community-developed file manager built specifically for Omarchy.
 #+begin_src bash
-omarchy pkg add flea
-#+end_src
 omarchy pkg add flea && flea --default
+#+end_src
 
 **** [[https://stratafiles.io/][Strata]]
   Another community-developed file manager; built for "Arch & Omarchy first."
