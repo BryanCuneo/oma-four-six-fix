@@ -1,5 +1,5 @@
 * Fix Omarchy 4.6
-Omarchy 4.6 released with some great new features, but also some new defaults that aren't universally liked. This guide will help you change the default file browser remove titlebars from floating windows, restore mpv and imv as the default media viewers, and more.
+Omarchy 4.6 released with some great new features, but also some new defaults that aren't universally liked. This guide will help you change the default file browser, remove titlebars from floating windows, restore mpv and imv as the default media viewers, and more.
 
 - [[#change-the-default-file-manager][Change the Default File Manager]]
 - [[#change-the-dock-behavior][Change the Dock Behavior]]
@@ -7,16 +7,20 @@ Omarchy 4.6 released with some great new features, but also some new defaults th
 - [[#restore-mpv-and-imv-as-the-default-media-viewers][Restore mpv and imv as the Default Media Viewers]]
 
 ** Change the Default File Manager
-Omarchy 4.6 switched from the Nautilus file browser to a new and feature-lacking application called Folio. This section explains how to install a new file browser, set it as default, fix any service conflict, and fix ~omarchy-launch-files~ and ~omarchy-launch-files-cwd~.
+Omarchy 4.6 switched from the Nautilus file browser to a new and feature-lacking application called Folio. This section explains how to install a new file browser, set it as default, fix any service conflict, fix the Omarchy commands that still launch Folio (like ~omarchy-launch-files~ and ~omarchy-launch-files-cwd~), and point Open/Save dialogs back at GTK.
 
 *** Step 1 - Remove Folio
 #+begin_src bash
-omarchy pkg drop folio
+sudo pacman -R folio
 #+end_src
 
+Use ~pacman -R~ rather than ~omarchy pkg drop~ (which runs ~pacman -Rns~): removing Folio's dependencies along with it can take packages that other things rely on but that were only ever installed as dependencies. Omarchy's own Nautilus-to-Folio migration avoids ~-s~ for the same reason.
+
 *** Step 2 - Backup the ~FileManager1~ service if it's there
+Folio's own copy of this service is system-wide and goes away with the package, so most systems won't have this file; this only keeps a backup if another file manager you tried wrote one.
 #+begin_src bash
-mv ~/.local/share/dbus-1/services/org.freedesktop.FileManager1.service ~/.local/share/dbus-1/services/org.freedesktop.FileManager1.service.bak
+f=~/.local/share/dbus-1/services/org.freedesktop.FileManager1.service
+[ -f "$f" ] && mv "$f" "$f.bak"
 #+end_src
 
 *** Step 3 - Install a new file manager
@@ -26,6 +30,7 @@ You can install any file manager you want, here are three recommendations in no 
 Technically now called GNOME Files, this was previously Omarchy's default file manager. It's a bit slow, but reliable.
 #+begin_src bash
 omarchy pkg add nautilus
+mkdir -p ~/.local/share/dbus-1/services
 echo -e '[D-BUS Service]\nName=org.freedesktop.FileManager1\nExec=/usr/bin/nautilus --gapplication-service' > ~/.local/share/dbus-1/services/org.freedesktop.FileManager1.service
 xdg-mime default org.gnome.Nautilus.desktop inode/directory
 #+end_src
@@ -37,13 +42,13 @@ omarchy pkg add flea && flea --default
 #+end_src
 
 **** [[https://stratafiles.io/][Strata]]
-  Another community-developed file manager; built for "Arch & Omarchy first."
+  Another community-developed file manager; built for "Arch & Omarchy first." This pipes a remote script straight into ~bash~, so read [[https://raw.githubusercontent.com/lgse/strata/main/install.sh][install.sh]] before running it.
 #+begin_src bash
 curl -fsSL https://raw.githubusercontent.com/lgse/strata/main/install.sh | bash
 #+end_src
 
 *** Step 4 - Add a Folio shim
-Some Omarchy commands call ~folio~ explicitly. Instead of editing those files, we can just add a shim executable
+Some Omarchy commands (and bindings) call ~folio~ explicitly. Instead of editing those files, we can just add a shim executable
 
 **** For Nautilus
 #+begin_src bash
@@ -63,8 +68,15 @@ echo -e '#!/bin/bash\nexec strata "$@"' > ~/.local/bin/folio
 chmod +x ~/.local/bin/folio
 #+end_src
 
+*** Step 5 - Point Open/Save dialogs back at GTK
+Omarchy 4.6 also made Folio handle other apps' Open and Save dialogs. With Folio removed they fall back to the GTK file picker on their own, but the portal config still names Folio first. To make the GTK picker explicit and apply it right away:
+#+begin_src bash
+sed -i 's/^org\.freedesktop\.impl\.portal\.FileChooser=.*/org.freedesktop.impl.portal.FileChooser=gtk/' ~/.config/xdg-desktop-portal/hyprland-portals.conf
+systemctl --user restart xdg-desktop-portal.service
+#+end_src
+
 ** Change the Dock Behavior
-Prior to 4.6, the dock was now visible by default in all workspace types. Thankfully it is very easy to configure dock visibilty; it can be done through the Omarchy Menu or via the CLI.
+As of 4.6, the dock is visible by default in all workspace types. Thankfully it is very easy to configure dock visibility; it can be done through the Omarchy Menu or via the CLI.
 
 *** Menu
 ~Super + Space -> Appearance -> Dock -> Dock Visibility~
@@ -80,7 +92,7 @@ omarchy dock
 #+end_src
 
 ** Disable Titlebars on Floating Windows
-Omarchy 4.6 changed the default behaviour for floating windows to have titlebars (via [[https://github.com/hyprwm/hyprland-plugins/tree/main/hyprbars][hyperbars]]). While hyperbars is a great plugin, you can do the following to revert to the previous behaviour and remove the titlebars from floating windows:
+Omarchy 4.6 changed the default behaviour for floating windows to have titlebars (via ~omarchy-hyprland-titlebars~, Omarchy's own build of the [[https://github.com/hyprwm/hyprland-plugins/tree/main/hyprbars][hyprbars]] plugin, which keeps its ~plugin.hyprbars~ settings). While hyprbars is a great plugin, you can do the following to revert to the previous behaviour and remove the titlebars from floating windows:
 
 *** Step 1 - Backup your existing ~hyprland.lua~
 #+begin_src bash
@@ -109,17 +121,21 @@ hyprctl reload
 #+end_src
 
 ** Restore mpv and imv as the Default Media Viewers
-Omarchy 4.6 changes the default viewer for 18 image filetypes and 27 video and audio filetypes to Omaview. Previous versions of Omarchy used much more establish, CLI-focused media viewers:
+Omarchy 4.6 changes the default viewer for 18 image filetypes and 27 video and audio filetypes to Omaview. Previous versions of Omarchy used more established, CLI-focused media viewers:
 
 - [[https://mpv.io/][mpv]] - media player
 - [[https://sr.ht/~exec64/imv/][imv]] - image viewer
 
-To restore these as your defaults, run these commands:
+To restore these as your defaults, run these commands. The 4.6 update also removed ~mpv-mpris~, which lets the media keys and the bar control mpv, so it's reinstalled here too:
 
 #+begin_src bash
-omarchy pkg drop omaview
-omarchy pkg add mpv imv
+omarchy pkg add mpv imv mpv-mpris
 for format in video/mp4 video/x-msvideo video/x-matroska video/x-flv video/x-ms-wmv video/mpeg video/ogg video/webm video/quicktime video/3gpp video/3gpp2 video/x-ms-asf video/x-ogm+ogg video/x-theora+ogg video/mp2t video/x-m4v application/ogg audio/mpeg audio/flac audio/ogg audio/x-wav audio/wav audio/mp4 audio/aac audio/opus audio/x-vorbis+ogg audio/x-matroska; do xdg-mime default mpv.desktop "$format"; done
-for format in image/png image/jpeg image/gif image/webp image/bmp image/tiff image/svg+xml image/x-icon image/x-tga image/x-portable-pixmap image/x-portable-graymap image/x-portable-bitmap image/x-xbitmap image/x-xpixmap image/heif image/heic image/avif image/jxl; do xdg-mime default imv-dir.desktop "$format"; done
+for format in image/png image/jpeg image/gif image/webp image/bmp image/tiff image/svg+xml image/heif image/heic image/avif image/jxl; do xdg-mime default imv-dir.desktop "$format"; done
 #+end_src
+
+Keep Omaview installed rather than removing it:
+
+- imv as packaged on Arch can't open seven of the formats Omaview is set to handle (=image/x-icon=, =image/x-tga=, =image/x-portable-pixmap=, =image/x-portable-graymap=, =image/x-portable-bitmap=, =image/x-xbitmap=, =image/x-xpixmap=), so the commands above leave those on Omaview. Note that Omaview most probably cannot handle them either!
+- The "Open" button on the notifications for finished screen recordings and yt-dlp downloads runs ~omaview~ directly (in ~omarchy-capture-screenrecording~ and ~omarchy-chromium-ytdlp-host~), so it stops working if Omaview is removed. Keep a modified version of the two commands if you want a fully working desktop while removing Omaview.
 
