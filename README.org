@@ -14,10 +14,8 @@ Omarchy 4.6 switched from the Nautilus file browser to a new and feature-lacking
 sudo pacman -R folio
 #+end_src
 
-Use ~pacman -R~ rather than ~omarchy pkg drop~ (which runs ~pacman -Rns~): removing Folio's dependencies along with it can take packages that other things rely on but that were only ever installed as dependencies. Omarchy's own Nautilus-to-Folio migration avoids ~-s~ for the same reason.
-
 *** Step 2 - Backup the ~FileManager1~ service if it's there
-Folio's own copy of this service is system-wide and goes away with the package, so most systems won't have this file; this only keeps a backup if another file manager you tried wrote one.
+Folio's own copy of this service is system-wide and goes away with the package, so most systems won't have this file. But in case you've installed another filemanager that creates this service, make a backup:
 #+begin_src bash
 f=~/.local/share/dbus-1/services/org.freedesktop.FileManager1.service
 [ -f "$f" ] && mv "$f" "$f.bak"
@@ -42,13 +40,13 @@ omarchy pkg add flea && flea --default
 #+end_src
 
 **** [[https://stratafiles.io/][Strata]]
-  Another community-developed file manager; built for "Arch & Omarchy first." This pipes a remote script straight into ~bash~, so read [[https://raw.githubusercontent.com/lgse/strata/main/install.sh][install.sh]] before running it.
+Another community-developed file manager; built for "Arch & Omarchy first." The Strata installer pipes a remote script straight into ~bash~, so read [[https://raw.githubusercontent.com/lgse/strata/main/install.sh][install.sh]] before running it.
 #+begin_src bash
 curl -fsSL https://raw.githubusercontent.com/lgse/strata/main/install.sh | bash
 #+end_src
 
 *** Step 4 - Add a Folio shim
-Some Omarchy commands (and bindings) call ~folio~ explicitly. Instead of editing those files, we can just add a shim executable
+Some Omarchy commands and bindings call ~folio~ explicitly. Instead of editing those directly, we can just add a shim executable:
 
 **** For Nautilus
 #+begin_src bash
@@ -92,7 +90,7 @@ omarchy dock
 #+end_src
 
 ** Disable Titlebars on Floating Windows
-Omarchy 4.6 changed the default behaviour for floating windows to have titlebars (via ~omarchy-hyprland-titlebars~, Omarchy's own build of the [[https://github.com/hyprwm/hyprland-plugins/tree/main/hyprbars][hyprbars]] plugin, which keeps its ~plugin.hyprbars~ settings). While hyprbars is a great plugin, you can do the following to revert to the previous behaviour and remove the titlebars from floating windows:
+Omarchy 4.6 changed the default behaviour for all floating windows to have titlebars (via ~omarchy-hyprland-titlebars~, Omarchy's own build of the [[https://github.com/hyprwm/hyprland-plugins/tree/main/hyprbars][hyprbars]] plugin, which keeps its ~plugin.hyprbars~ settings). While hyprbars is a great plugin, you can do the following to revert to the previous behaviour and remove the titlebars from floating windows:
 
 *** Step 1 - Backup your existing ~hyprland.lua~
 #+begin_src bash
@@ -126,6 +124,8 @@ Omarchy 4.6 changes the default viewer for 18 image filetypes and 27 video and a
 - [[https://mpv.io/][mpv]] - media player
 - [[https://sr.ht/~exec64/imv/][imv]] - image viewer
 
+Note that some file types set to Omaview in 4.6, ~image/x-icon~, ~image/x-tga~, ~image/x-portable-pixmap~, ~image/x-portable-graymap~, ~image/x-portable-bitmap~, ~image/x-xbitmap~, and ~image/x-xpixmap~, are not supported by the default imv package on Arch. I haven't tested if Omaview even supports them, but leave it as the viewer for these formats for now. Omaview is also the default viewer when clicking the "Open" button for screen recordings ytdlp. I'll test a shim for these later today.
+
 To restore these as your defaults, run these commands. The 4.6 update also removed ~mpv-mpris~, which lets the media keys and the bar control mpv, so it's reinstalled here too:
 
 #+begin_src bash
@@ -133,9 +133,3 @@ omarchy pkg add mpv imv mpv-mpris
 for format in video/mp4 video/x-msvideo video/x-matroska video/x-flv video/x-ms-wmv video/mpeg video/ogg video/webm video/quicktime video/3gpp video/3gpp2 video/x-ms-asf video/x-ogm+ogg video/x-theora+ogg video/mp2t video/x-m4v application/ogg audio/mpeg audio/flac audio/ogg audio/x-wav audio/wav audio/mp4 audio/aac audio/opus audio/x-vorbis+ogg audio/x-matroska; do xdg-mime default mpv.desktop "$format"; done
 for format in image/png image/jpeg image/gif image/webp image/bmp image/tiff image/svg+xml image/heif image/heic image/avif image/jxl; do xdg-mime default imv-dir.desktop "$format"; done
 #+end_src
-
-Keep Omaview installed rather than removing it:
-
-- imv as packaged on Arch can't open seven of the formats Omaview is set to handle (=image/x-icon=, =image/x-tga=, =image/x-portable-pixmap=, =image/x-portable-graymap=, =image/x-portable-bitmap=, =image/x-xbitmap=, =image/x-xpixmap=), so the commands above leave those on Omaview. Note that Omaview most probably cannot handle them either!
-- The "Open" button on the notifications for finished screen recordings and yt-dlp downloads runs ~omaview~ directly (in ~omarchy-capture-screenrecording~ and ~omarchy-chromium-ytdlp-host~), so it stops working if Omaview is removed. Keep a modified version of the two commands if you want a fully working desktop while removing Omaview.
-
